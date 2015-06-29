@@ -4,15 +4,15 @@ This wiki provides documenation for installing and deploying the Ohmage OMH suit
 
 To run your own instance of the Ohmage suite on a physical or virtual machine, we provide a simplified deployment configuration that uses [Docker containers](https://www.docker.com/whatisdocker) and an [nginx server](http://nginx.org/en/).  We chose Docker because the Ohmage suite includes several interdependent servers, and Docker provides an easy way to deploy and interface those components without requiring knowledge of the underlying technologies used to build them.
 
-Below is a list of all the components that you can install in the suite, along with links to the source code, if applicable.
+Below is a list of all the components that you can install in the suite, along with links to the source code or website.
 
-- MongoDB
-- PostgreSQL
-- Ohmage Authorization Server 
-- Ohmage Resource Server
-- Ohmage Shim Server
-- Ohmage Admin Dashboard
-- Ohmage Data Processing Server
+- [MongoDB](https://www.mongodb.org/)
+- [PostgreSQL](http://www.postgresql.org/)
+- [Ohmage Authorization Server](https://github.com/smalldatalab/omh-dsu) 
+- [Ohmage Resource Server](https://github.com/smalldatalab/omh-dsu)
+- [Ohmage Shim Server](https://github.com/smalldatalab/omh-shims)
+- [Ohmage Admin Dashboard](https://github.com/smalldatalab/omh-admin-dashboard)
+- [Ohmage Data Processing Server](https://github.com/smalldatalab/mobility-dpu)
 
 At a high level, the setup process will be:
 
@@ -45,9 +45,11 @@ sudo docker pull mongo:latest
 sudo docker pull postgres:latest
 sudo docker pull smalldatalab/ohmage-auth-server:latest
 sudo docker pull smalldatalab/ohmage-resource-server:latest
+sudo docker pull smalldatalab/ohmage-admin-server:latest
+
+(Coming Soon...)
 sudo docker pull smalldatalab/ohmage-shim-server:latest
 sudo docker pull smalldatalab/ohmage-dpu-server:latest
-sudo docker pull smalldatalab/ohmage-admin-server:latest
 ```
 
 ## Start and configure the databases
@@ -82,13 +84,19 @@ The next sections will give you commands to start each of the Docker containers.
 Start the authorization server with:
 
 ```
-sudo docker run --name ohmage-auth --link ohmage-postgres:omh-postgres --link ohmage-mongo:omh-mongo -d -p 8082:8082 -e application.url={BASE URL}/dsu/ -e google.clientId={GOOGLE CLIENT ID} -e google.clientSecret={GOOGLE CLIENT SECRET} 'smalldatalab/ohmage-auth-server:latest'
+sudo docker run --name ohmage-auth --link ohmage-postgres:omh-postgres --link ohmage-mongo:omh-mongo -d -p 8082:8082 -e application.url={BASE URL}/dsu/ -e google.clientId={GOOGLE CLIENT ID} -e google.clientSecret={GOOGLE CLIENT SECRET} -e server.port=8082 'smalldatalab/ohmage-auth-server:latest'
 ```
 
 Start the resource server with:
 
 ```
 sudo docker run --name ohmage-resource --link ohmage-postgres:omh-postgres --link ohmage-mongo:omh-mongo -d -p 8083:8083 -e server.port=8083 -e spring.dataSource.username=postgres -e spring.dataSource.password=postgres 'smalldatalab/ohmage-resource-server:latest'
+```
+
+Start the Admin server with:
+
+```
+docker run --name ohmage-admin -d -p 3000:3000 -e APP_DB_DATABASE=admindashboard  -e APP_DB_PASSWORD=postgres -e APP_DB_USERNAME=postgres -e MANDRILL_USERNAME='{MAIL USERNAME}' -e MANDRILL_PASSWORD='{MAIL PASSWORD}' --link ohmage-postgres:omh-postgres --link ohmage-mongo:omh-mongo 'smalldatalab/ohmage-admin-server:latest'
 ```
 
 Start the shim server with:
@@ -100,23 +108,36 @@ sudo docker run --name ohmage-shim --link ohmage-mongo:mongo -d -p 8084:8084 -e 
 Start the DPU server with:
 
 ```
-~TODO~
+sudo docker run --name ohmage-dpu --link ohmage-mongo:mongo -d -p 8085:8085 'openmhealth/ohmage-shim-server:latest'
 ```
 
-Start the Admin server with:
 
-```
-~TODO~
-```
 
 
 ## Configure and start nginx server
 
-If it isn't already, install nginx.  On Ubuntu you can do this with:
+If it isn't already, install nginx on the host machine.  On Ubuntu you can do this with:
 
 ```
 sudo apt-get install nginx
 ```
 
-~TODO~ Sample config file and instructions to copy to server. 
+You can verify it is running by navigating to the base URL, and seeing the Nginx default page.
 
+We've provided a sample nginx config file, [here](), but you will need to update some of the values on a local copy.  Name the file ohmage.nginx, make the updates to the `server_name` variable, and then copy that file to the server.  On linux, you can do that by navigating to the directory that has the file on your local, and running the following
+```
+scp ohmage.nginx ubuntu@{BASE URL}:~
+```
+
+Then on the server machine, as that user copy them to the appropriate location with something like this:
+```
+sudo chown root:root ohmage.nginx
+sudo chmod 755 ohmage.nginx
+sudo service nginx stop
+sudo mv ~/ohmage.nginx /etc/nginx/sites-available/ohmage
+sudo ln -s /etc/nginx/sites-available/ohmage /etc/nginx/sites-enabled/ohmage
+sudo rm /etc/nginx/sites-enabled/default
+sudo service nginx start
+```
+
+At this point, you should be ready to go.  For instructions on how to setup some test users to verify things are working properly, you can walk through the tutorial [here](/Sample_User_Tutorial)
