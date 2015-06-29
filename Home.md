@@ -124,7 +124,7 @@ sudo apt-get install nginx
 
 You can verify it is running by navigating to the base URL, and seeing the Nginx default page.
 
-We've provided a sample nginx config file, [here](), but you will need to update some of the values on a local copy.  Name the file ohmage.nginx, make the updates to the `server_name` variable, and then copy that file to the server.  On linux, you can do that by navigating to the directory that has the file on your local, and running the following
+We've provided a sample nginx config file, [here](https://github.com/smalldatalab/docker-ohmage-omh-suite/blob/master/ohmage.nginx), but you will need to update some of the values on a local copy.  Name the file ohmage.nginx, make the updates to the `server_name` variable, and then copy that file to the server.  On linux, you can do that by navigating to the directory that has the file on your local, and running the following
 ```
 scp ohmage.nginx ubuntu@{BASE URL}:~
 ```
@@ -140,4 +140,4 @@ sudo rm /etc/nginx/sites-enabled/default
 sudo service nginx start
 ```
 
-At this point, you should be ready to go.  For instructions on how to setup some test users to verify things are working properly, you can walk through the tutorial [here](/Sample_User_Tutorial)
+At this point, you should be ready to go.  For instructions on how to setup some test users to verify things are working properly, you can walk through the tutorial [here](https://github.com/smalldatalab/docker-ohmage-omh-suite/wiki/Sample-User-Walkthru)
