@@ -102,13 +102,13 @@ docker run --name ohmage-admin -d -p 3000:3000 -e APP_DB_DATABASE=admindashboard
 Start the shim server with:
 
 ```
-sudo docker run --name ohmage-shim --link ohmage-mongo:mongo -d -p 8084:8084 -e openmhealth.shim.server.callbackUrlBase={BASE URL}/shims -e server.port=8084  'openmhealth/ohmage-shim-server:latest'
+sudo docker run --name ohmage-shim --link ohmage-mongo:omh-mongo -d -p 8084:8084 -e openmhealth.shim.server.callbackUrlBase={BASE URL}/shims -e openmhealth.shim.fitbit.clientId={FITBIT API KEY} -e openmhealth.shim.fitbit.clientSecret={FITBIT API SECRET} -e server.port=8084  'openmhealth/ohmage-shim-server:latest'
 ```
 
 Start the DPU server with:
 
 ```
-sudo docker run --name ohmage-dpu --link ohmage-mongo:mongo -d -p 8085:8085 'openmhealth/ohmage-shim-server:latest'
+sudo docker run --name ohmage-dpu --link ohmage-mongo:omh-mongo -d -p 8085:8085 'openmhealth/ohmage-dpu-server:latest'
 ```
 
 
