@@ -20,7 +20,7 @@ At a high level, the setup process will be:
 1. Install Docker
 1. Pull all the Docker images for the server components from the Docker Hub onto the machine.
 1. Start and configure the databases.
-1. Create a "Client ID" on a Google Developer Project (only if using Google Signin)
+1. Create "client" accounts with 3rd party services (e.g. Google, Fitbit, Moves)
 1. Configure and start each of the individual server components.
 1. Configure and start nginx.
 
@@ -46,9 +46,9 @@ sudo docker pull postgres:latest
 sudo docker pull smalldatalab/ohmage-auth-server:latest
 sudo docker pull smalldatalab/ohmage-resource-server:latest
 sudo docker pull smalldatalab/ohmage-admin-server:latest
+sudo docker pull smalldatalab/ohmage-shim-server:latest
 
 (Coming Soon...)
-sudo docker pull smalldatalab/ohmage-shim-server:latest
 sudo docker pull smalldatalab/ohmage-dpu-server:latest
 ```
 
@@ -70,11 +70,30 @@ The Mongo database is ready to go, but the Postgres database needs to be initial
 1. `exit` to exit the shell
 
 
-## Create Google Client ID
+## Create client accounts with 3rd party services
 
-If you wish to allow users to login using a Google account, you will need to have a project on the Google APIs Console (you can create a new one or add to an existing one).  You can find more information about that [here](https://developers.google.com/console/help/)  Within the project, you must add credentials for an OAuth client, and get a "Client ID" and "Client Secret".
+### Google Client ID
 
-To add a Client ID, navigate to the project console, and on the left-hand menu select APIs & auth > Credentials.  Select "Create a new Client ID".  Enter the information and create the ID.  NOTE: You must have a domain name for your server, because Google APIs does not accept raw IP addresses as redirects.   
+Currently, the Ohmage suite only allows users to login using their Google account.  To enable this, you will register your instance of the suite with Google, so they can provide the authorization between the user and your system.  When you have done this, Google will assign your system a 'clientId' and 'clientSecret' which you will use for credentials.
+
+To start you will need to have a project on the Google APIs Console (you can create a new one or add to an existing one).  You can find more information about that [here](https://developers.google.com/console/help/)  To add a Client ID within the project, navigate to the project console, and on the left-hand menu select APIs & auth > Credentials.  Select "Create a new Client ID".  Enter the information and create the ID.  NOTE: You must have a domain name for your server, because Google APIs does not accept raw IP addresses as redirects.
+
+Record your `clientId` and `clientSecret` for later.   
+
+
+### Fitbit API
+
+If you wish to use Fitbit data, you will need to create a developer account with them and register your instance of the suite to get a 'clientId' and 'clientSecret'.  If you do not wish to use Fitbit data, you can skip this, and additionally exclude those parameters when starting the shim Docker container, below.  (i.e. remove '-e openmhealth.shim.fitbit.clientId=...' and '-e openmhealth.shim.fitbit.clientSecret=...' when starting the container).
+
+To get started, go [here](https://dev.fitbit.com) and create a developer account.  Once you logged into the developer account, select "Register an App", which takes you [here](https://dev.fitbit.com/apps/new).  Enter the information for your instance of the suite.  Use the following settings:
+
+```
+Application Type = Browser
+Callback URL = {YOUR BASE DOMAIN URL}/shim/fitbit
+Default Access Type = Read-Only
+```
+
+Once created, record the `Client (Consumer) Key` and `Client (Consumer) Secret` for later.  NOTE: the 'clientId' that we'll use below is actually what Fitbit shows as the 'Client Key', not what they label as the 'OAuth 2.0 Client ID'.
 
 
 ## Configure and start other server components
