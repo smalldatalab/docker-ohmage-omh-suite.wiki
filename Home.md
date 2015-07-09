@@ -47,8 +47,6 @@ sudo docker pull smalldatalab/ohmage-auth-server:latest
 sudo docker pull smalldatalab/ohmage-resource-server:latest
 sudo docker pull smalldatalab/ohmage-admin-server:latest
 sudo docker pull smalldatalab/ohmage-shim-server:latest
-
-(Coming Soon...)
 sudo docker pull smalldatalab/ohmage-dpu-server:latest
 ```
 
@@ -127,7 +125,7 @@ sudo docker run --name ohmage-shim --link ohmage-mongo:omh-mongo -d -p 8084:8084
 Start the DPU server with:
 
 ```
-sudo docker run --name ohmage-dpu --link ohmage-mongo:omh-mongo -d -p 8085:8085 'openmhealth/ohmage-dpu-server:latest'
+sudo docker run --name ohmage-dpu --link ohmage-mongo:omh-mongo --link ohmage-shim:omh-shim -d -p 8085:8085 'openmhealth/ohmage-dpu-server:latest'
 ```
 
 
