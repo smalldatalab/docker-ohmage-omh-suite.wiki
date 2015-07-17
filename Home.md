@@ -101,13 +101,14 @@ The next sections will give you commands to start each of the Docker containers.
 Start the authorization server with:
 
 ```
-sudo docker run --name ohmage-auth --link ohmage-postgres:omh-postgres --link ohmage-mongo:omh-mongo -d -p 8082:8082 -e application.url={BASE URL}/dsu/ -e google.clientId={GOOGLE CLIENT ID} -e google.clientSecret={GOOGLE CLIENT SECRET} -e server.port=8082 'smalldatalab/ohmage-auth-server:latest'
+sudo docker run --name ohmage-auth --link ohmage-postgres:omh-postgres --link ohmage-mongo:omh-mongo -d -p 8082:8082 -e application.url={BASE URL}/dsu/ -e google.clientId={GOOGLE CLIENT ID} -e google.clientSecret={GOOGLE CLIENT SECRET} -e server.port=8082 -v /var/log/ohmage-auth:/var/log/ohmage-auth 'smalldatalab/ohmage-auth-server:latest'
 ```
+NOTE: Be sure to include 'http://' in the `application.url` variable.
 
 Start the resource server with:
 
 ```
-sudo docker run --name ohmage-resource --link ohmage-postgres:omh-postgres --link ohmage-mongo:omh-mongo -d -p 8083:8083 -e server.port=8083 -e spring.dataSource.username=postgres -e spring.dataSource.password=postgres 'smalldatalab/ohmage-resource-server:latest'
+sudo docker run --name ohmage-resource --link ohmage-postgres:omh-postgres --link ohmage-mongo:omh-mongo -d -p 8083:8083 -e server.port=8083 -e spring.dataSource.username=postgres -e spring.dataSource.password=postgres -v /var/log/ohmage-resource:/var/log/ohmage-resource 'smalldatalab/ohmage-resource-server:latest'
 ```
 
 Start the Admin server with:
