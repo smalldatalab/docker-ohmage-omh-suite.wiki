@@ -63,7 +63,9 @@ The Mongo database is ready to go, but the Postgres database needs to be initial
 
 1. Run `docker exec -it ohmage-postgres bash` to start a shell on the `ohmage-postgres` container
 1. Run `psql -U postgres` in the resulting shell to start `psql`
-1. Copy and paste the contents of the [setup script](initialize-auth.sql) to create the schema.
+1. Copy and paste the contents of the [database setup script](https://github.com/smalldatalab/docker-ohmage-omh-suite/blob/master/initialize-auth.sql) to create the schema.
+1. Update the contents of the [client initialization script](https://github.com/smalldatalab/docker-ohmage-omh-suite/blob/master/initialize-oauth-clients.sql) to a) select the client apps you will use with your installation, and b) setting the `client_secret` values, which you can get from your contact in the Small Data Lab.
+1. Copy and paste the contents of the updated script, to create the records in the database. 
 1. `\q` to exit `psql`
 1. `exit` to exit the shell
 
